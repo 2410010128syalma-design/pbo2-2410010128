@@ -305,6 +305,29 @@ https://drive.google.com/file/d/1nv9l0QB5uoGixfrOkUG1Z7o2_eKIDt1Z/view?usp=shari
 
 ## Deklarasi Penggunaan AI : saya menggunakan Claude untuk membantu mengerjakan mini proyek, dan chtpgt untuk membantu mengerjakan eksperimen.
 
+# Praktikum 10 - PBO 2
+# Eksperimen: lakukan satu per satu, amati hasilnya, lalu kembalikan kode seperti semula.
+1. Di AplikasiBuku, ganti BukuDaoMemori.denganContoh() menjadi new BukuDaoMemori(). Apa yang
+tampil saat aplikasi dibuka, dan kelas mana saja yang perlu diubah?
+Jawaban: (Tampilan saat aplikasi dibuka: Tabel buku tampil kosong (0 baris) dengan tulisan "Menampilkan 0 buku" di bagian status bawah, serta tombol Ubah dan Hapus dalam keadaan nonaktif. Kelas yang perlu diubah: Hanya AplikasiBuku.)
+
+2. Tambahkan buku berkode PBO-001. Perhatikan isi dialog yang muncul kembali setelah pesan kesalahan.
+Jawaban: (Isi dialog yang muncul kembali: Setelah pesan kesalahan "Kode PBO-001 sudah dipakai buku lain." ditutup, DialogBuku terbuka kembali dengan seluruh isian sebelumnya masih terisi (tidak kosong), sehingga pengguna tidak perlu mengetik ulang.)
+
+3. Coba pindahkan pemanggilan dao.hapus ke dalam PanelBuku. Kelas apa yang sekarang harus diimpor oleh
+PanelBuku, dan mengapa hal ini melanggar pola MVC?
+Jawaban: (Kelas yang harus diimpor: id.ac.uniska.pbo2.siperpus.dao.BukuDao. Alasan melanggar pola MVC: Dalam pola MVC, View (PanelBuku) hanya bertugas mengatur tampilan dan meneruskan interaksi pengguna, bukan mengakses atau memodifikasi data ke lapisan DAO secara langsung agar lapisan tampilan tetap terpisah dari logika penyimpanan data.)
+
+4. Tambahkan method List<Buku> stokHabis(); pada interface BukuDao. Kelas mana yang langsung gagal
+dikompilasi, dan mengapa?
+Jawaban: (Kelas yang langsung gagal dikompilasi: BukuDaoMemori. Alasan: BukuDaoMemori mengimplementasikan interface BukuDao, sehingga wajib meng-override seluruh method kontrak yang dideklarasikan pada BukuDao.)
+
+5. Di tab Design PanelBuku, tambahkan tombol Cetak ke tombolPanel tanpa membuat event. Kelas mana yang
+perlu diubah agar tombol itu melakukan sesuatu, dan mengapa bukan PanelBuku?
+Jawaban: (Kelas yang perlu diubah: PanelBuku (hanya untuk menambahkan getter tombol Cetak) dan BukuController (untuk mendaftarkan ActionListener serta logika aksinya). Alasan bukan PanelBuku: Agar PanelBuku tetap menjadi komponen tampilan pasif yang tidak mengandung logika proses maupun akses data.)
+
+## Deklarasi Penggunaan AI : Saya menggunakan Gemini AI untuk membantu memahami langkah-langkah praktikum yang ada di dalam modul, dan juga membantu dalam penyusunan kalimat untuk jawaban eksperimen.
+
 
 
 
