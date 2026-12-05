@@ -328,6 +328,10 @@ Jawaban: (Kelas yang perlu diubah: PanelBuku (hanya untuk menambahkan getter tom
 
 ## Deklarasi Penggunaan AI : Saya menggunakan Gemini AI untuk membantu memahami langkah-langkah praktikum yang ada di dalam modul, dan juga membantu dalam penyusunan kalimat untuk jawaban eksperimen.
 
+# Praktikum 11 - PBO 2
+![Hasil Keluaran](Screenshot-p11/Keluaran_CrudAnggotaKonsol.png)
+
+
 
 
 
