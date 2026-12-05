@@ -329,7 +329,22 @@ Jawaban: (Kelas yang perlu diubah: PanelBuku (hanya untuk menambahkan getter tom
 ## Deklarasi Penggunaan AI : Saya menggunakan Gemini AI untuk membantu memahami langkah-langkah praktikum yang ada di dalam modul, dan juga membantu dalam penyusunan kalimat untuk jawaban eksperimen.
 
 # Praktikum 11 - PBO 2
+## Hasil keluaran CrudAnggotaKonsol
 ![Hasil Keluaran](Screenshot-p11/Keluaran_CrudAnggotaKonsol.png)
+
+### Eksperimen: lakukan satu per satu, amati hasilnya, lalu kembalikan seperti semula.
+1. Klik Stop di Laragon, lalu jalankan UjiKoneksi. Pesan apa yang muncul?
+2. Ganti nama config.properties menjadi config.txt, lalu jalankan UjiKoneksi. Exception apa yang terjadi
+dan dari method mana?
+3. Di CrudBukuKonsol, ubah kode PBO-101 menjadi PBO-001. Mengapa INSERT ditolak? Constraint apa yang
+bekerja?
+4. Di method cariJudul, apa yang terjadi jika baris ps.setString(1, "%" + kata + "%") dihapus?
+
+### Jawaban:
+1. Program menampilkan pesan Koneksi gagal: Communications link failure, disertai keterangan bahwa paket terakhir berhasil dikirim ke server tetapi driver tidak menerima paket balasan dari server. Penyebabnya, server MySQL sedang tidak aktif sehingga aplikasi tidak dapat tersambung ke port 3306. Kesalahan ini berupa SQLException (CommunicationsException), sehingga ditangkap oleh blok catch (SQLException e) di UjiKoneksi. Program berhenti dengan pesan yang rapi, tanpa stack trace, dan Maven tetap melaporkan BUILD SUCCESS karena exception sudah ditangani di dalam kode.
+2. Terjadi java.lang.IllegalStateException dengan pesan "File config.properties tidak ditemukan. Salin config.example.properties menjadi config.properties." Exception ini dilempar dari method bacaKonfigurasi() di class KoneksiDatabase (baris 39), yang dipanggil oleh KoneksiDatabase.buka() (baris 30) dan berasal dari UjiKoneksi.main() (baris 17). Karena IllegalStateException adalah unchecked exception (bukan SQLException), ia tidak tertangkap oleh catch (SQLException e) di UjiKoneksi. Akibatnya program berhenti dengan stack trace dan Maven melaporkan BUILD FAILURE (exit value 1), berbeda dengan eksperimen 1 yang berakhir BUILD SUCCESS karena kesalahannya ditangani di dalam kode.
+3. Daftar 8 buku tampil lebih dulu, lalu program berhenti dengan java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key 'buku.kode'. Exception ini dilempar saat executeUpdate() di method tambah() (baris 44), yang dipanggil dari main() (baris 21). INSERT ditolak karena kolom kode pada tabel buku memiliki constraint UNIQUE, sedangkan kode PBO-001 sudah dipakai buku "Core Java Fundamentals". Constraint inilah yang menjaga agar tidak ada dua buku dengan kode yang sama. Karena tambah() gagal, langkah berikutnya (ubahStok, cariJudul, hapus) tidak pernah dijalankan, dan Maven melaporkan BUILD FAILURE.
+4. Program berjalan normal sampai tahap ubah stok, lalu berhenti dengan java.sql.SQLException: No value specified for parameter 1. Exception dilempar saat executeQuery() dipanggil di method cariJudul() (baris 73), yang dipanggil dari main() (baris 25). Query SELECT kode, judul FROM buku WHERE judul LIKE ? memiliki satu tanda tanya, tetapi nilainya tidak pernah diisi karena setString dihapus. JDBC mewajibkan semua parameter ? diberi nilai sebelum query dieksekusi. Karena program berhenti di tengah jalan, method hapus() tidak sempat dijalankan.
 
 
 
