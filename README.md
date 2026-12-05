@@ -346,6 +346,8 @@ bekerja?
 3. Daftar 8 buku tampil lebih dulu, lalu program berhenti dengan java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key 'buku.kode'. Exception ini dilempar saat executeUpdate() di method tambah() (baris 44), yang dipanggil dari main() (baris 21). INSERT ditolak karena kolom kode pada tabel buku memiliki constraint UNIQUE, sedangkan kode PBO-001 sudah dipakai buku "Core Java Fundamentals". Constraint inilah yang menjaga agar tidak ada dua buku dengan kode yang sama. Karena tambah() gagal, langkah berikutnya (ubahStok, cariJudul, hapus) tidak pernah dijalankan, dan Maven melaporkan BUILD FAILURE.
 4. Program berjalan normal sampai tahap ubah stok, lalu berhenti dengan java.sql.SQLException: No value specified for parameter 1. Exception dilempar saat executeQuery() dipanggil di method cariJudul() (baris 73), yang dipanggil dari main() (baris 25). Query SELECT kode, judul FROM buku WHERE judul LIKE ? memiliki satu tanda tanya, tetapi nilainya tidak pernah diisi karena setString dihapus. JDBC mewajibkan semua parameter ? diberi nilai sebelum query dieksekusi. Karena program berhenti di tengah jalan, method hapus() tidak sempat dijalankan.
 
+## Deklarasi Penggunaan AI
+Saya menggunakan Claude (Anthropic) untuk membantu menyusun kode CrudAnggotaKonsol, memecahkan masalah konfigurasi NetBeans/Git, dan memahami penyebab error. Seluruh kode saya jalankan dan uji sendiri.
 
 
 
