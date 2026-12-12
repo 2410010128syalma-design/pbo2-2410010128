@@ -349,6 +349,27 @@ bekerja?
 ## Deklarasi Penggunaan AI
 Saya menggunakan Claude (Anthropic) untuk membantu menyusun kode CrudAnggotaKonsol, memecahkan masalah konfigurasi NetBeans/Git, dan memahami penyebab error. Seluruh kode saya jalankan dan uji sendiri.
 
+# Praktikum 12 - PBO 2
+### Eksperimen: lakukan satu per satu, amati hasilnya, lalu kembalikan seperti semula.
+1. Tambahkan satu buku, tutup aplikasi, lalu jalankan lagi. Bandingkan dengan perilaku aplikasi Pertemuan 10.
+2. Pilih buku PBO-001 lalu klik Hapus. Mengapa penghapusan ditolak, dan dari mana pesan tersebut berasal?
+3. Klik Stop di Laragon, lalu klik tombol Cari. Pesan apa yang muncul? Jalankan kembali MySQL setelahnya.
+4. Di HeidiSQL, jalankan UPDATE buku SET judul = 'Pro Git Edisi 2' WHERE kode = 'GIT-001',
+lalu klik Cari di aplikasi. Mengapa tabel langsung berubah?
+5. Ganti kembali new BukuDaoJdbc() menjadi BukuDaoMemori.denganContoh(). Apakah aplikasi masih
+berjalan saat MySQL mati?
+
+### Jawaban
+1. Data buku yang baru ditambahkan tetap tersimpan walaupun aplikasi sudah ditutup dan dibuka lagi, karena sekarang datanya masuk ke database MySQL. Beda dengan Pertemuan 10 kemarin yang masih pakai memori (List), jadi begitu aplikasi ditutup datanya langsung hilang.
+2. Penghapusan ditolak karena buku PBO-001 masih terhubung dengan tabel peminjaman (terkena foreign key). Pesannya berasal dari method hapus() di BukuDaoJdbc yang menangkap SQLIntegrityConstraintViolationException, lalu melempar DataAksesException dengan pesan "Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman.", yang kemudian ditampilkan ke layar lewat BukuController.
+3. Muncul pesan error "Data buku gagal dibaca." beserta detail Communications link failure karena aplikasi tidak bisa terhubung ke MySQL. Meskipun begitu, aplikasinya tidak langsung force close karena error-nya sudah ditangani di method jalankan() pada BukuController.
+4. Tabel langsung berubah menampilkan "Pro Git Edisi 2" karena saat tombol Cari diklik, controller memanggil muatData() yang menjalankan query SELECT baru ke MySQL lewat BukuDaoJdbc, jadi data yang tampil selalu mengikuti isi terbaru di database.
+5. Ya, aplikasi tetap bisa jalan normal walaupun MySQL mati, karena BukuDaoMemori hanya memakai data sementara di memori (List) dan tidak butuh koneksi ke database.
+
+## Deklarasi Penggunaan AI
+Dalam praktikum ini saya memakai Gemini untuk membantu memahami alur setup proyek di NetBeans, mencari penyebab error config.properties yang tidak terbaca, dan membantu menyusun jawaban eksperimen.
+
+
 
 
 
