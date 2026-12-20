@@ -370,6 +370,21 @@ berjalan saat MySQL mati?
 Dalam praktikum ini saya memakai Gemini untuk membantu memahami alur setup proyek di NetBeans, mencari penyebab error config.properties yang tidak terbaca, dan membantu menyusun jawaban eksperimen.
 
 
+# Praktikum 13 - PBO 2
+### Tangkapan Layar Hasil Pengujian (33 Test Lulus)
+![Hasil 33 Test Lulus](Screenshot-p13/Test_Result.png)
+
+### Catatan Hasil Eksperimen Praktikum 6
+| No | Eksperimen | Test yang Gagal | Pesan Error & Penyebab |
+| :--- | :--- | :--- | :--- |
+| 1 | Ubah `DENDA_PER_HARI` menjadi `2000` | `kembaliTerlambatDikenaiDenda`, `hitungDendaSesuaiHariTerlambat` (kasus 1 hari & 5 hari) | `expected: <3000> but was: <6000>`, `expected: <1000> but was: <2000>`, `expected: <5000> but was: <10000>`. Tarif denda berubah menjadi 2x lipat dari aturan bisnis (Rp1.000/hari). |
+| 2 | Ganti `Math.max(0, hariTerlambat) * DENDA_PER_HARI` menjadi `hariTerlambat * DENDA_PER_HARI` | `hitungDendaSesuaiHariTerlambat` (kasus `-2` hari) | `expected: <0> but was: <-2000>`. Tanpa `Math.max(0, ...)`, pengembalian lebih awal menghasilkan selisih hari negatif sehingga denda ikut bernilai negatif. |
+| 3 | Komentari pemeriksaan `if (peminjaman.sudahKembali())` di `kembalikan` | `kembalikanDuaKaliDitolak` | `Expected AturanPeminjamanException to be thrown, but nothing was thrown`. Sistem tidak menolak pengembalian ulang pada transaksi yang sudah selesai sehingga stok berisiko bertambah dua kali. |
+| 4 | Hapus anotasi `@BeforeEach` pada `PeminjamanServiceTest` | Semua test di `PeminjamanServiceTest` kecuali `hitungDendaSesuaiHariTerlambat` | `NullPointerException` karena `this.service` atau `this.bukuDao` bernilai `null`. Method `siapkanData()` tidak dijalankan sebelum setiap test sehingga objek belum diinisialisasi. |
+
+### Deklarasi Penggunaan AI
+Dalam pengerjaan praktikum Pertemuan 13 ini, saya menggunakan **Gemini** sebagai alat bantu untuk memandu langkah-langkah praktikum secara bertahap, membantu memeriksa penempatan package/kode pada Apache NetBeans, membantu memahami logika implementasi method `perpanjang` pada latihan mandiri, serta membantu penyelesaian kendala perintah Git. Seluruh kode telah diketik, dijalankan, dan diuji sendiri hingga 33 unit test lulus.
+
 
 
 
