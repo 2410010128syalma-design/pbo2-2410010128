@@ -370,6 +370,60 @@ berjalan saat MySQL mati?
 Dalam praktikum ini saya memakai Gemini untuk membantu memahami alur setup proyek di NetBeans, mencari penyebab error config.properties yang tidak terbaca, dan membantu menyusun jawaban eksperimen.
 
 
+# Praktikum 13 - PBO 2
+### Tangkapan Layar Hasil Pengujian (33 Test Lulus)
+![Hasil 33 Test Lulus](Screenshot-p13/Test_Result.png)
+
+### Catatan Hasil Eksperimen Praktikum 6
+| No | Eksperimen | Test yang Gagal | Pesan Error & Penyebab |
+| :--- | :--- | :--- | :--- |
+| 1 | Ubah `DENDA_PER_HARI` menjadi `2000` | `kembaliTerlambatDikenaiDenda`, `hitungDendaSesuaiHariTerlambat` (kasus 1 hari & 5 hari) | `expected: <3000> but was: <6000>`, `expected: <1000> but was: <2000>`, `expected: <5000> but was: <10000>`. Tarif denda berubah menjadi 2x lipat dari aturan bisnis (Rp1.000/hari). |
+| 2 | Ganti `Math.max(0, hariTerlambat) * DENDA_PER_HARI` menjadi `hariTerlambat * DENDA_PER_HARI` | `hitungDendaSesuaiHariTerlambat` (kasus `-2` hari) | `expected: <0> but was: <-2000>`. Tanpa `Math.max(0, ...)`, pengembalian lebih awal menghasilkan selisih hari negatif sehingga denda ikut bernilai negatif. |
+| 3 | Komentari pemeriksaan `if (peminjaman.sudahKembali())` di `kembalikan` | `kembalikanDuaKaliDitolak` | `Expected AturanPeminjamanException to be thrown, but nothing was thrown`. Sistem tidak menolak pengembalian ulang pada transaksi yang sudah selesai sehingga stok berisiko bertambah dua kali. |
+| 4 | Hapus anotasi `@BeforeEach` pada `PeminjamanServiceTest` | Semua test di `PeminjamanServiceTest` kecuali `hitungDendaSesuaiHariTerlambat` | `NullPointerException` karena `this.service` atau `this.bukuDao` bernilai `null`. Method `siapkanData()` tidak dijalankan sebelum setiap test sehingga objek belum diinisialisasi. |
+
+### Deklarasi Penggunaan AI
+Dalam pengerjaan praktikum Pertemuan 13 ini, saya menggunakan **Gemini** sebagai alat bantu untuk memandu langkah-langkah praktikum secara bertahap, membantu memeriksa penempatan package/kode pada Apache NetBeans, membantu memahami logika implementasi method `perpanjang` pada latihan mandiri, serta membantu penyelesaian kendala perintah Git. Seluruh kode telah diketik, dijalankan, dan diuji sendiri hingga 33 unit test lulus.
+
+# Praktikum 14 - PBO 2
+## Jawaban Eksperimen Pertemuan 14
+
+### Praktikum 6: Jendela Utama
+
+1. **Mengganti `IS NULL` menjadi `= NULL` pada `LaporanDaoJdbc.peminjamanAktif()`**
+   Saat `IS NULL` diganti sementara menjadi `= NULL` dan aplikasi dijalankan ulang, halaman **Peminjaman** tidak memunculkan error, tetapi tabel **Buku yang belum dikembalikan** menjadi kosong (`0 buku belum dikembalikan.`). Hal ini terjadi karena dalam SQL operator `= NULL` tidak pernah bernilai benar (`TRUE`); pengecekan kolom yang bernilai kosong wajib menggunakan `IS NULL`. Setelah pengamatan selesai, query sudah dikembalikan ke `IS NULL`.
+
+2. **Meminjamkan buku kepada anggota yang sama sampai empat kali**
+   Saat Siti Rahmah (yang sudah memiliki 3 peminjaman aktif: No 9, 10, dan 11) mencoba meminjam buku ke-4, transaksi ditolak dan muncul dialog **Peringatan** dengan pesan:
+   `"Siti Rahmah sudah meminjam 3 buku. Kembalikan salah satu buku terlebih dahulu."`
+   Pesan aturan batas maksimal pinjam tersebut dihasilkan oleh kelas **`PeminjamanService`** melalui exception **`AturanPeminjamanException`**, kemudian ditangkap oleh **`PeminjamanController`** dan ditampilkan sebagai popup peringatan (`view.tampilkanPeringatan`).
+
+3. **Mengembalikan buku terlambat, lalu membuka tab `Buku`**
+   Stok buku langsung bertambah 1 tanpa menekan tombol apa pun karena saat pengguna berpindah tab, method `halamanTabStateChanged` di **`JendelaUtama`** otomatis memanggil aksi `aksiSaatDibuka.get(indeks).run()`. Pada **`AplikasiSiPerpus`**, aksi yang didaftarkan untuk tab `Buku` adalah `bukuController::segarkan`, sehingga data terbaru dari MySQL (termasuk stok yang baru diperbarui saat pengembalian) langsung dimuat ulang setiap tab dibuka.
+
+### Tugas 2: Halaman Laporan
+
+1. **Filter `01/09/2026` sampai `30/09/2026` dengan status `Terlambat`**
+   Hasilnya dapat berbeda jika dicoba pada hari lain karena **`LaporanController`** mengirim tanggal hari ini (`LocalDate.now()`) sebagai parameter acuan (`acuan`) ke query `LaporanDaoJdbc.peminjaman(...)`, yang menyaring kondisi `p.tanggal_kembali IS NULL AND p.jatuh_tempo < ?`. Pada contoh data September 2026, pada tanggal 15/09/2026 hanya transaksi No 3 (jatuh tempo `12/09/2026`) yang berstatus `Terlambat`, sedangkan pada 23/12/2026 keempat transaksi yang belum kembali (No 3, 4, 6, dan 8) sudah melewati jatuh tempo sehingga semuanya muncul sebagai `Terlambat`.
+
+2. **Ekspor CSV dan menjumlahkan kolom `Denda` dengan rumus `SUM` di Excel**
+   Ya, kolom `Denda` dapat langsung dijumlahkan menggunakan rumus `=SUM(...)` di Excel. Saat file `daftar_peminjaman.csv` (periode `01/09/2026` sampai `30/09/2026`) dibuka di Excel, seluruh 10 kolom otomatis terpisah ke kolom `A` sampai `J` berkat pemisah titik koma (`;`) dan penanda UTF-8 BOM dari `EksporCsv`. Nilai pada kolom `I` (`Denda`) terbaca sebagai angka murni tanpa simbol `Rp` maupun titik pemisah ribuan (karena `BarisLaporanTableModel` menyimpan denda bertipe `Long`, sedangkan format `Rp` hanya diterapkan pada tampilan tabel oleh `RupiahRenderer`), sehingga rumus `=SUM(I2:I9)` langsung menghasilkan `6000`, sesuai dengan total denda `Rp6.000` di aplikasi.
+
+3. **Cetak melalui `Microsoft Print to PDF`**
+   Pada file `daftar_peminjaman.pdf` yang dihasilkan, seluruh 10 kolom dan 8 baris data muat dalam 1 halaman berkat mode `JTable.PrintMode.FIT_WIDTH`. Bagian atas menampilkan header judul (`SiPerpus, Daftar Peminjaman 01/09/2026 sampai 30/09/2026`), namun pada orientasi *Portrait* bagian akhir tanggal sempat terpotong karena ukuran font header bawaan cukup besar (dapat tampil utuh dengan memilih orientasi *Landscape* di *Page Setup*). Bagian bawah halaman menampilkan footer nomor halaman `Halaman 1`.
+
+## Hasil Test (Test Results)
+![Test Results](Screenshot-p14/test-results.png)
+*Catatan: 43 test lulus (39 test P14 + 4 test tambahan `PerpanjanganTest`).*
+
+## Deklarasi Penggunaan AI
+- **Alat yang digunakan:** Gemini
+- **Keperluan:**
+  - Membantu panduan pengerjaan Tugas 1 (`EksporCsv`) dan Tugas 2 (`PanelLaporan` serta `LaporanController`).
+  - Membantu *debugging* kegagalan unit test pada `EksporCsvTest`, termasuk perbaikan penulisan karakter UTF-8 BOM (`"\uFEFF"`) di `EksporCsv.java` hingga seluruh test lulus.
+  - Membantu menjelaskan penyebab hasil eksperimen Praktikum 6 (`IS NULL` vs `= NULL`, batas peminjaman 3 buku, dan pembaruan stok saat berpindah tab) serta Tugas 2 (filter tanggal, ekspor CSV, dan cetak PDF), sekaligus membantu merapikan catatan `README.md`.
+- **Verifikasi mandiri:** Seluruh perubahan kode di NetBeans, pengujian aplikasi `SiPerpus` dengan MySQL (Laragon), percobaan eksperimen langsung di aplikasi, pengecekan file CSV di Excel (`=SUM`), cetak PDF melalui *Microsoft Print to PDF*, hingga menjalankan `Test` (43 test lulus) dilakukan dan diverifikasi sendiri.
+
 
 
 
