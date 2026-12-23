@@ -412,6 +412,18 @@ Dalam pengerjaan praktikum Pertemuan 13 ini, saya menggunakan **Gemini** sebagai
 3. **Cetak melalui `Microsoft Print to PDF`**
    Pada file `daftar_peminjaman.pdf` yang dihasilkan, seluruh 10 kolom dan 8 baris data muat dalam 1 halaman berkat mode `JTable.PrintMode.FIT_WIDTH`. Bagian atas menampilkan header judul (`SiPerpus, Daftar Peminjaman 01/09/2026 sampai 30/09/2026`), namun pada orientasi *Portrait* bagian akhir tanggal sempat terpotong karena ukuran font header bawaan cukup besar (dapat tampil utuh dengan memilih orientasi *Landscape* di *Page Setup*). Bagian bawah halaman menampilkan footer nomor halaman `Halaman 1`.
 
+## Hasil Test (Test Results)
+![Test Results](Screenshot-p14/test-results.png)
+*Catatan: 43 test lulus (39 test P14 + 4 test tambahan `PerpanjanganTest`).*
+
+## Deklarasi Penggunaan AI
+- **Alat yang digunakan:** Gemini
+- **Keperluan:**
+  - Membantu panduan pengerjaan Tugas 1 (`EksporCsv`) dan Tugas 2 (`PanelLaporan` serta `LaporanController`).
+  - Membantu *debugging* kegagalan unit test pada `EksporCsvTest`, termasuk perbaikan penulisan karakter UTF-8 BOM (`"\uFEFF"`) di `EksporCsv.java` hingga seluruh test lulus.
+  - Membantu menjelaskan penyebab hasil eksperimen Praktikum 6 (`IS NULL` vs `= NULL`, batas peminjaman 3 buku, dan pembaruan stok saat berpindah tab) serta Tugas 2 (filter tanggal, ekspor CSV, dan cetak PDF), sekaligus membantu merapikan catatan `README.md`.
+- **Verifikasi mandiri:** Seluruh perubahan kode di NetBeans, pengujian aplikasi `SiPerpus` dengan MySQL (Laragon), percobaan eksperimen langsung di aplikasi, pengecekan file CSV di Excel (`=SUM`), cetak PDF melalui *Microsoft Print to PDF*, hingga menjalankan `Test` (43 test lulus) dilakukan dan diverifikasi sendiri.
+
 
 
 
