@@ -1,7 +1,8 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
-
+// Nama: Nuriatun Syalma
+// NPM: 2410010128
 package id.ac.uniska.pbo2.p08;
 
 /**
